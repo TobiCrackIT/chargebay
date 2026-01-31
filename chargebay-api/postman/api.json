@@ -1,0 +1,646 @@
+{
+    "info": {
+        "name": "ChargeBay API",
+        "description": "EV Charging Bay Booking API - Backend routes for managing users, charging bays, and bookings",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3001/api",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "description": "Authentication endpoints",
+            "item": [
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"admin@chargebay.app\",\n  \"password\": \"Admin123!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login with email and password. Returns JWT token."
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.data && response.data.token) {",
+                                    "        pm.collectionVariables.set('token', response.data.token);",
+                                    "    }",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Register",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"token\": \"<invitation-token>\",\n  \"name\": \"John Doe\",\n  \"password\": \"SecurePass123!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Register a new user using an invitation token. Returns JWT token."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Validate Invitation",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/invite/:token",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "invite",
+                                ":token"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "token",
+                                    "value": "<invitation-token>",
+                                    "description": "Invitation token from email"
+                                }
+                            ]
+                        },
+                        "description": "Validate an invitation token. Returns email and role."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Current User",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Get the currently authenticated user's profile."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Send Invitation (Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"role\": \"user\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/invite",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "invite"
+                            ]
+                        },
+                        "description": "Send an invitation email to a new user. Admin only. Role can be 'user' or 'admin'."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "description": "User management endpoints (Admin only except for self-update)",
+            "item": [
+                {
+                    "name": "Get All Users (Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users"
+                            ]
+                        },
+                        "description": "Get all users. Admin only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get User by ID (Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<user-uuid>",
+                                    "description": "User UUID"
+                                }
+                            ]
+                        },
+                        "description": "Get a specific user by ID. Admin only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update User",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Updated Name\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<user-uuid>",
+                                    "description": "User UUID"
+                                }
+                            ]
+                        },
+                        "description": "Update user name. Users can update themselves, admins can update anyone."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete User (Admin)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<user-uuid>",
+                                    "description": "User UUID"
+                                }
+                            ]
+                        },
+                        "description": "Delete a user and cancel their bookings. Admin only. Cannot delete yourself."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Charging Bays",
+            "description": "Charging bay management endpoints",
+            "item": [
+                {
+                    "name": "Get All Bays",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bays",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays"
+                            ]
+                        },
+                        "description": "Get all charging bays with their operating hours."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Bay by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bays/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<bay-uuid>",
+                                    "description": "Charging bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Get a specific charging bay by ID with operating hours."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Bay (Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Bay F\",\n  \"description\": \"New charging bay near entrance\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/bays",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays"
+                            ]
+                        },
+                        "description": "Create a new charging bay. Admin only. Default operating hours (9-6 Mon-Fri) are created automatically."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update Bay (Admin)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Bay F - Updated\",\n  \"description\": \"Updated description\",\n  \"isActive\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/bays/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<bay-uuid>",
+                                    "description": "Charging bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Update a charging bay. Admin only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete Bay (Admin)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bays/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<bay-uuid>",
+                                    "description": "Charging bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Deactivate a charging bay (soft delete). Admin only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Operating Hours",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bays/:id/hours",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays",
+                                ":id",
+                                "hours"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<bay-uuid>",
+                                    "description": "Charging bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Get operating hours for a specific charging bay."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Set Operating Hours (Admin)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"hours\": [\n    { \"dayOfWeek\": 0, \"openTime\": \"09:00\", \"closeTime\": \"18:00\", \"isClosed\": true },\n    { \"dayOfWeek\": 1, \"openTime\": \"07:00\", \"closeTime\": \"19:00\", \"isClosed\": false },\n    { \"dayOfWeek\": 2, \"openTime\": \"07:00\", \"closeTime\": \"19:00\", \"isClosed\": false },\n    { \"dayOfWeek\": 3, \"openTime\": \"07:00\", \"closeTime\": \"19:00\", \"isClosed\": false },\n    { \"dayOfWeek\": 4, \"openTime\": \"07:00\", \"closeTime\": \"19:00\", \"isClosed\": false },\n    { \"dayOfWeek\": 5, \"openTime\": \"07:00\", \"closeTime\": \"19:00\", \"isClosed\": false },\n    { \"dayOfWeek\": 6, \"openTime\": \"09:00\", \"closeTime\": \"18:00\", \"isClosed\": true }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/bays/:id/hours",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bays",
+                                ":id",
+                                "hours"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<bay-uuid>",
+                                    "description": "Charging bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Set operating hours for all 7 days. Admin only. dayOfWeek: 0=Sunday, 6=Saturday."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Bookings",
+            "description": "Booking management endpoints",
+            "item": [
+                {
+                    "name": "Get Availability",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings/availability?date=2026-02-01&bayId=",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "availability"
+                            ],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2026-02-01",
+                                    "description": "Date in YYYY-MM-DD format"
+                                },
+                                {
+                                    "key": "bayId",
+                                    "value": "",
+                                    "description": "Optional: Filter by specific bay UUID"
+                                }
+                            ]
+                        },
+                        "description": "Get available time slots for a specific date. Returns hourly slots with availability status."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get My Bookings",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "me"
+                            ]
+                        },
+                        "description": "Get all bookings for the current user."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get All Bookings (Admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings"
+                            ]
+                        },
+                        "description": "Get all bookings. Admin only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Booking",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"chargingBayId\": \"<bay-uuid>\",\n  \"startTime\": \"2026-02-01T09:00:00.000Z\",\n  \"endTime\": \"2026-02-01T11:00:00.000Z\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings"
+                            ]
+                        },
+                        "description": "Create a new booking. Rules: 1-4 hours, max 3 bookings/week, within operating hours, max 7 days in advance."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Cancel Booking",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/bookings/:id",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                ":id"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "id",
+                                    "value": "<booking-uuid>",
+                                    "description": "Booking UUID"
+                                }
+                            ]
+                        },
+                        "description": "Cancel a booking. Must be at least 1 hour before start time. Users can cancel their own, admins can cancel any."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Health",
+            "description": "Health check endpoint",
+            "item": [
+                {
+                    "name": "Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "health"
+                            ]
+                        },
+                        "description": "Check if the API is running."
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
